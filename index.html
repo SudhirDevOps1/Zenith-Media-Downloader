@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Media & Git Toolset | Sudhir</title>
+
+    <!-- Tailwind CSS (required) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            /* Default Dark Theme */
+            --bg: #030712;
+            --card: #111827;
+            --card-hover: #1f2937;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.15);
+            --text: #f3f4f6;
+            --text-dim: #9ca3af;
+            --success: #10b981;
+            --warn: #fbbf24;
+            --error: #ef4444;
+            --code-bg: #000000;
+            --git-color: #f05032;
+            --header-bg: rgba(3, 7, 18, 0.8);
+        }
+
+        [data-theme="cyber"] {
+            --bg: #0d0221;
+            --card: #0f084b;
+            --accent: #00ffcc;
+            --accent-glow: rgba(0, 255, 204, 0.2);
+            --text: #e0fbfc;
+            --git-color: #ff00ff;
+        }
+
+        [data-theme="neon"] {
+            --bg: #000000;
+            --card: #1a1a1a;
+            --accent: #ccff00;
+            --accent-glow: rgba(204, 255, 0, 0.2);
+            --text: #ffffff;
+            --git-color: #ff3e00;
+        }
+
+        * {
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background 0.3s ease;
+        }
+
+        .bg-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 10% 20%, var(--accent-glow) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(240, 80, 50, 0.05) 0%, transparent 40%);
+            z-index: -1;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            background: var(--header-bg);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 1rem 2rem;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(to right, var(--accent), var(--git-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #searchBar {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.10);
+            color: var(--text);
+            padding: 10px 12px;
+            border-radius: 12px;
+            outline: none;
+            min-width: 240px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        #searchBar:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            margin-bottom: 60px;
+            padding-top: 20px;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h2 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.8rem;
+            color: var(--accent);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 24px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+            position: relative;
+        }
+
+        .card:hover { border-color: var(--accent); }
+
+        .hint {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-top: 4px;
+            display: block;
+        }
+
+        /* Quick nav */
+        .quick-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 18px 0 10px;
+        }
+
+        .nav-pill {
+            text-decoration: none;
+            color: var(--text);
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+
+        .nav-pill:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        /* Theme switcher dots */
+        .theme-switcher {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 999px;
+        }
+
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            border: 2px solid rgba(255,255,255,0.15);
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .dot:hover { transform: scale(1.08); }
+        .dot.active { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.12); }
+
+        /* Badge for Path Info */
+        .path-badge {
+            font-size: 0.7rem;
+            background: rgba(255,255,255,0.05);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            color: var(--accent);
+        }
+
+        /* Command Builder Enhancements */
+        .builder-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        select, input[type="text"] {
+            background: var(--bg);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text);
+            padding: 10px;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--accent);
+        }
+
+        /* Validation Warning */
+        .val-warning {
+            color: var(--warn);
+            font-size: 0.8rem;
+            margin-top: 10px;
+            display: none;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Terminal UI */
+        .code-block {
+            background: var(--code-bg);
+            border-radius: 12px;
+            margin: 15px 0;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .terminal-header {
+            background: #1f2937;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        pre {
+            margin: 0;
+            padding: 20px;
+            color: #10b981;
+            font-family: 'Consolas', 'Monaco', monospace;
+            overflow-x: auto;
+            font-size: 0.95rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover { background: var(--accent); color: var(--bg); }
+        .btn.success { color: var(--success); border-color: var(--success); }
+        .btn.success:hover { background: var(--success); color: var(--bg); }
+        .btn.ghost { border-color: transparent; background: transparent; color: var(--text-dim); }
+        .btn.ghost:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card);
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        th { background: rgba(255,255,255,0.05); color: var(--text-dim); }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--accent);
+            padding: 12px 24px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5);
+            max-width: min(520px, calc(100vw - 40px));
+        }
+
+        #toast.show { transform: translateY(0); opacity: 1; }
+
+        /* Keyboard Shortcuts Overlay */
+        #shortcuts-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .shortcuts-modal {
+            background: var(--card);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--accent);
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .shortcut-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .kbd {
+            background: #374151;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #fff;
+            font-size: 0.8rem;
+            font-family: monospace;
+            box-shadow: 0 2px 0 #111;
+        }
+
+        /* History & Readiness */
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 12px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            gap: 10px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        .status-online { background: var(--success); box-shadow: 0 0 5px var(--success); }
+
+        /* HUD shortcuts */
+        .shortcuts {
+            position: fixed;
+            left: 20px;
+            bottom: 20px;
+            display: grid;
+            gap: 8px;
+            padding: 10px 12px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            backdrop-filter: blur(10px);
+            z-index: 50;
+        }
+
+        footer {
+            padding: 40px 20px;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: 40px;
+            background: var(--card);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .social-links a {
+            color: var(--text-dim);
+            transition: 0.3s;
+        }
+
+        .social-links a:hover { color: var(--accent); }
+
+        mark {
+            background: var(--accent);
+            color: var(--bg);
+            border-radius: 2px;
+        }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; align-items: stretch; }
+            header > div { justify-content: space-between; }
+            #searchBar { width: 100%; min-width: 0; }
+            .builder-grid { grid-template-columns: 1fr; }
+            .shortcuts { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<header>
+    <h1><i data-lucide="shield-check"></i> Sudhir's Toolset Pro</h1>
+    <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap; justify-content: flex-end;">
+        <div class="theme-switcher" aria-label="Theme switcher">
+            <div class="dot active" style="background: #030712" onclick="setTheme('default')" title="Dark" role="button" tabindex="0"></div>
+            <div class="dot" style="background: #0d0221" onclick="setTheme('cyber')" title="Cyber" role="button" tabindex="0"></div>
+            <div class="dot" style="background: #ccff00" onclick="setTheme('neon')" title="Neon" role="button" tabindex="0"></div>
+        </div>
+        <input type="text" id="searchBar" placeholder="Search (Ctrl+K)" onkeyup="filterContent()" aria-label="Search" />
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- NAVIGATION -->
+    <div class="quick-nav">
+        <a href="#ready" class="nav-pill">⚡ System Ready?</a>
+        <a href="#builder" class="nav-pill">🚀 Command Builder</a>
+        <a href="#github" class="nav-pill">Git Workflow</a>
+        <a href="#troubleshoot" class="nav-pill">🛠 Troubleshooting</a>
+        <a href="#troubleshoot-enhanced" class="nav-pill">🔧 Advanced Solutions</a>
+        <a href="#manager" class="nav-pill">📥 Download Manager</a>
+        <a href="#best" class="nav-pill">Ethics</a>
+    </div>
+
+    <!-- SYSTEM READINESS CHECKER -->
+    <section id="ready">
+        <h2><i data-lucide="terminal"></i> Environment Status</h2>
+        <div class="builder-grid">
+            <div class="card">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <span class="status-dot status-online"></span>
+                    <h4 style="margin: 0;">yt-dlp Core</h4>
+                </div>
+                <p class="hint">Recommended for Windows/Linux/Mac</p>
+                <div class="btn-group" style="margin-top:15px">
+                    <button class="btn ghost" onclick="copyText('yt-dlp --version')">Check Version</button>
+                    <button class="btn ghost" onclick="copyText('yt-dlp -U')">Update Tool</button>
+                </div>
+            </div>
+            <div class="card">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <span class="status-dot status-online"></span>
+                    <h4 style="margin: 0;">FFmpeg Engine</h4>
+                </div>
+                <p class="hint">Required for merging Video+Audio</p>
+                <div class="btn-group" style="margin-top:15px">
+                    <button class="btn ghost" onclick="copyText('ffmpeg -version')">Check Engine</button>
+                </div>
+            </div>
+            <div class="card">
+                <h4 style="margin: 0; color: var(--accent);"><i data-lucide="download"></i> Full Setup</h4>
+                <p class="hint">Install all tools in one click</p>
+                <button class="btn success" style="width: 100%; margin-top:15px" onclick="copyFullSetup()">
+                    <i data-lucide="copy"></i> Copy Setup Script
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- COMMAND BUILDER SECTION -->
+    <section id="builder">
+        <h2><i data-lucide="cpu"></i> Smart Command Generator</h2>
+
+        <!-- Presets Row -->
+        <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+            <button class="btn ghost" onclick="applyPreset('yt-music')"><i data-lucide="music"></i> YT Music</button>
+            <button class="btn ghost" onclick="applyPreset('1080p')"><i data-lucide="tv"></i> 1080p Video</button>
+            <button class="btn ghost" onclick="applyPreset('playlist')"><i data-lucide="list-video"></i> Full Playlist</button>
+        </div>
+
+        <div class="card">
+            <div class="builder-grid">
+                <div class="input-group">
+                    <label>Media Type <span id="path-hint" class="path-badge">D:\Videos\</span></label>
+                    <select id="b-type" onchange="generateOutput()">
+                        <option value="video">🎬 Video (Best Quality)</option>
+                        <option value="audio">🎵 Music/Audio Only</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Format <span class="hint">Smart selection enabled</span></label>
+                    <select id="b-format" onchange="generateOutput()">
+                        <option value="mp4">MP4 (Standard)</option>
+                        <option value="mkv">MKV (Pro/Lossless)</option>
+                        <option value="mp3">MP3 (Universal)</option>
+                        <option value="m4a">M4A (Apple Optimized)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Quality Target</label>
+                    <select id="b-quality" onchange="generateOutput()">
+                        <option value="best">Original Best</option>
+                        <option value="1080">1080p HD</option>
+                        <option value="720">720p Balanced</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Download Speed</label>
+                    <select id="b-speed" onchange="generateOutput()">
+                        <option value="normal">Normal (Stable)</option>
+                        <option value="fast">Turbo (8 Threads)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Advanced Scope -->
+            <div class="builder-grid" style="margin-top: 20px;">
+                <div class="input-group">
+                    <label>Scope</label>
+                    <select id="b-scope" onchange="generateOutput()">
+                        <option value="single">Single Item</option>
+                        <option value="playlist">Full Playlist</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>URL Placeholder</label>
+                    <input type="text" id="b-url" placeholder="https://youtube.com/..." onkeyup="generateOutput()">
+                </div>
+            </div>
+
+            <div id="val-warn" class="val-warning">
+                <i data-lucide="alert-triangle"></i> Warning: Using MP3 for Video is not recommended. Switch to MP4.
+            </div>
+
+            <div class="code-block">
+                <div class="terminal-header"><span>Auto-Generated Command</span></div>
+                <pre id="builder-result">Generating...</pre>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" onclick="copyAndLog()"><i data-lucide="copy"></i> Copy Command</button>
+                <button class="btn success" onclick="saveFavorite()"><i data-lucide="star"></i> Save to Favs</button>
+            </div>
+        </div>
+
+        <!-- Recent History Section -->
+        <div id="history-panel" style="margin-top: 30px;">
+            <h3 style="font-size: 1.1rem; color: var(--text-dim);"><i data-lucide="history"></i> Recent Generation History</h3>
+            <div id="history-items"></div>
+        </div>
+
+        <div id="favorites-list" style="margin-top: 30px; display: none;">
+            <h3><i data-lucide="folder-heart"></i> Saved Commands</h3>
+            <div id="fav-items"></div>
+        </div>
+    </section>
+
+    <!-- GITHUB SECTION -->
+    <section id="github">
+        <h2 style="color: var(--git-color)"><i data-lucide="git-branch"></i> GitHub Mastery</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr><th>Command</th><th>Purpose</th><th>Pro Tip</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>git add .</code></td><td>Stage all local changes</td><td>Use <code>git status</code> first</td></tr>
+                    <tr><td><code>git commit -m "msg"</code></td><td>Create local snapshot</td><td>Keep messages descriptive</td></tr>
+                    <tr><td><code>git push origin main</code></td><td>Sync to Cloud (GitHub)</td><td>Main is standard for new repos</td></tr>
+                    <tr><td><code>git pull origin main</code></td><td>Sync from Cloud to Local</td><td>Always pull before you push</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- TROUBLESHOOTING SECTION -->
+    <section id="troubleshoot">
+        <h2><i data-lucide="hammer"></i> Troubleshooting & Fixes</h2>
+        <div class="builder-grid">
+            <div class="card">
+                <h4 style="color: var(--warn)"><i data-lucide="alert-circle"></i> No Audio/Merging?</h4>
+                <p class="hint">FFmpeg path is not set in Windows environment.</p>
+                <div class="code-block" style="margin: 10px 0;"><pre style="padding: 10px; font-size: 0.8rem;">set PATH=E:\ffmpeg\bin;%PATH%</pre></div>
+            </div>
+            <div class="card">
+                <h4 style="color: var(--accent)"><i data-lucide="zap"></i> Fragmented Streams</h4>
+                <p class="hint">Fix slow speed or random connection drops.</p>
+                <div class="code-block" style="margin: 10px 0;"><pre style="padding: 10px; font-size: 0.8rem;">-N 8 --concurrent-fragments 5</pre></div>
+            </div>
+            <div class="card">
+                <h4 style="color: var(--success)"><i data-lucide="help-circle"></i> Geo-Blocked?</h4>
+                <p class="hint">Bypass regional restrictions easily.</p>
+                <div class="code-block" style="margin: 10px 0;"><pre style="padding: 10px; font-size: 0.8rem;">--geo-bypass --proxy IP:PORT</pre></div>
+            </div>
+        </div>
+
+        <!-- Expandable Pro Tips -->
+        <details class="card" style="cursor: pointer; background: rgba(255,255,255,0.02);">
+            <summary style="font-weight: bold; color: var(--accent); list-style: none; display: flex; align-items: center; gap: 10px;">
+                <i data-lucide="chevron-down"></i> View Professional Pro Tips (Advanced)
+            </summary>
+            <div style="margin-top: 20px; font-size: 0.9rem; color: var(--text-dim);">
+                <ul>
+                    <li><strong>Metadata:</strong> Use <code>--add-metadata --embed-thumbnail</code> for a professional library look.</li>
+                    <li><strong>Cookies:</strong> Use <code>--cookies-from-browser chrome</code> if a video requires login.</li>
+                    <li><strong>Quality:</strong> For the absolute highest quality (AV1), ensure FFmpeg 5.0+ is installed.</li>
+                </ul>
+            </div>
+        </details>
+    </section>
+
+    <!-- ETHICS SECTION -->
+    <section id="best">
+        <h2><i data-lucide="heart"></i> Educational & Ethical Use</h2>
+        <div class="card" style="border-left: 4px solid var(--accent); background: linear-gradient(to right, rgba(56,189,248,0.05), transparent);">
+            <p style="font-size: 0.95rem; margin: 0;">
+                This tool is built to simplify <strong>Personal Archival</strong> and <strong>Educational Research</strong>.
+                Sudhir encourages users to support creators by watching content on official platforms and purchasing media where available.
+                Always respect <strong>Copyright Laws</strong> and Platform <strong>Terms of Service</strong>.
+            </p>
+        </div>
+    </section>
+    
+    <!-- TROUBLESHOOTING ENHANCED SECTION -->
+    <section id="troubleshoot-enhanced">
+        <h2><i data-lucide="bug"></i> Troubleshooting & Solutions</h2>
+        <div class="builder-grid">
+            <div class="card">
+                <h4 style="color: var(--warn)"><i data-lucide="wifi-off"></i> Network Errors</h4>
+                <p class="hint">Fix connection issues during downloads.</p>
+                <div class="code-block" style="margin: 10px 0;"><pre style="padding: 10px; font-size: 0.8rem;">--retries 10 --fragment-retries 50 --socket-timeout 30</pre></div>
+            </div>
+            <div class="card">
+                <h4 style="color: var(--accent)"><i data-lucide="lock"></i> Age-Restricted Content</h4>
+                <p class="hint">Access age-gated videos using cookies.</p>
+                <div class="code-block" style="margin: 10px 0;"><pre style="padding: 10px; font-size: 0.8rem;">--cookies-from-browser chrome --user-agent "Mozilla/5.0"</pre></div>
+            </div>
+            <div class="card">
+                <h4 style="color: var(--success)"><i data-lucide="layers"></i> Extract Specific Formats</h4>
+                <p class="hint">Download specific video/audio streams.</p>
+                <div class="code-block" style="margin: 10px 0;"><pre style="padding: 10px; font-size: 0.8rem;">-f "bv[height<=1080][ext=mp4]+ba[ext=m4a]/b[ext=mp4]"</pre></div>
+            </div>
+        </div>
+        
+        <!-- More troubleshooting tips -->
+        <div class="card" style="margin-top: 20px;">
+            <h4 style="color: var(--accent); margin-top: 0;"><i data-lucide="list"></i> Common Solutions</h4>
+            <ul style="padding-left: 20px; margin: 15px 0;">
+                <li>Update yt-dlp: <code>yt-dlp -U</code></li>
+                <li>Clear cache: <code>yt-dlp --rm-cache-dir</code></li>
+                <li>Force IPv4: <code>--ipv4</code></li>
+                <li>Ignore errors: <code>--ignore-errors</code></li>
+                <li>Custom headers: <code>--add-header "Referer: https://www.youtube.com"</code></li>
+            </ul>
+        </div>
+    </section>
+    
+    <!-- DOWNLOAD MANAGER SECTION -->
+    <section id="manager">
+        <h2><i data-lucide="download"></i> Download Manager</h2>
+        <div class="card">
+            <h4 style="color: var(--accent); margin-top: 0;"><i data-lucide="settings"></i> Advanced Options</h4>
+            <div class="builder-grid">
+                <div class="input-group">
+                    <label>Max Download Speed</label>
+                    <select id="max-speed" onchange="addSpeedLimit()">
+                        <option value="">Unlimited</option>
+                        <option value="100K">100 KB/s</option>
+                        <option value="500K">500 KB/s</option>
+                        <option value="1M">1 MB/s</option>
+                        <option value="2M">2 MB/s</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Throttling Sleep (seconds)</label>
+                    <input type="number" id="throttle-sleep" placeholder="0" min="0" onchange="addThrottleSleep()">
+                </div>
+                <div class="input-group">
+                    <label>Concurrent Fragments</label>
+                    <input type="number" id="fragments" placeholder="1" min="1" max="20" onchange="addFragments()">
+                </div>
+            </div>
+            <div class="btn-group" style="margin-top: 20px;">
+                <button class="btn" onclick="addResumeOption()"><i data-lucide="play"></i> Resume Failed Downloads</button>
+                <button class="btn" onclick="addIgnoreErrors()"><i data-lucide="shield"></i> Ignore Errors</button>
+                <button class="btn" onclick="addMetadataOptions()"><i data-lucide="tag"></i> Add Metadata</button>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- HUD Elements -->
+<div class="shortcuts">
+    <div><kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">K</kbd> Search</div>
+    <div><kbd class="kbd">?</kbd> Shortcuts Help</div>
+</div>
+
+<!-- Shortcuts Overlay -->
+<div id="shortcuts-overlay" onclick="toggleShortcuts()">
+    <div class="shortcuts-modal" onclick="event.stopPropagation()">
+        <h3 style="margin-top:0"><i data-lucide="keyboard"></i> Keyboard Shortcuts</h3>
+        <div class="shortcut-item"><span>Search Documentation</span><span class="kbd">Ctrl + K</span></div>
+        <div class="shortcut-item"><span>Generate & Copy Cmd</span><span class="kbd">Ctrl + Enter</span></div>
+        <div class="shortcut-item"><span>Toggle Theme</span><span class="kbd">Alt + T</span></div>
+        <div class="shortcut-item"><span>Close Modals</span><span class="kbd">Esc</span></div>
+        <button class="btn" style="margin-top: 20px; width: 100%" onclick="toggleShortcuts()">Got it!</button>
+    </div>
+</div>
+
+<div id="toast"><i data-lucide="info"></i> Action Successful!</div>
+
+<footer>
+    <div class="social-links">
+        <a href="https://github.com/yt-dlp/yt-dlp" target="_blank" title="Official yt-dlp" rel="noreferrer"><i data-lucide="github"></i></a>
+        <a href="https://ffmpeg.org/" target="_blank" title="FFmpeg Project" rel="noreferrer"><i data-lucide="cpu"></i></a>
+        <a href="#" title="Sudhir on Telegram"><i data-lucide="send"></i></a>
+    </div>
+    <p>Handcrafted by <strong>Sudhir</strong> • © 2025</p>
+    <p style="font-size: 0.7rem; color: var(--text-dim); margin-top: 10px;">Industrial Grade DevOps Tooling Interface v2.5</p>
+</footer>
+
+<script>
+    // Initialize Icons
+    lucide.createIcons();
+
+    // Theme Switcher
+    function setTheme(theme) {
+        const normalized = (theme === 'dark') ? 'default' : theme;
+        document.documentElement.setAttribute('data-theme', normalized);
+
+        document.querySelectorAll('.dot').forEach(dot => dot.classList.remove('active'));
+
+        // Map theme -> dot title
+        const map = { default: 'dark', cyber: 'cyber', neon: 'neon' };
+        const wanted = map[normalized] || 'dark';
+
+        const target = [...document.querySelectorAll('.dot')].find(d => (d.title || '').toLowerCase() === wanted);
+        if (target) target.classList.add('active');
+
+        localStorage.setItem('sudhir-theme', normalized);
+    }
+
+    // Load Saved Theme
+    const savedTheme = localStorage.getItem('sudhir-theme');
+    if (savedTheme) setTheme(savedTheme);
+
+    // Command Builder Logic
+    function generateOutput() {
+        const type = document.getElementById('b-type').value;
+        const format = document.getElementById('b-format').value;
+        const quality = document.getElementById('b-quality').value;
+        const scope = document.getElementById('b-scope').value;
+        const speed = document.getElementById('b-speed').value;
+        const url = document.getElementById('b-url').value || 'URL_LINK';
+
+        // Validation & Warnings
+        const warnBox = document.getElementById('val-warn');
+        if (type === 'video' && (format === 'mp3' || format === 'm4a')) {
+            warnBox.style.display = 'flex';
+        } else {
+            warnBox.style.display = 'none';
+        }
+
+        // Path Display
+        document.getElementById('path-hint').innerText = type === 'video' ? 'D:\\Videos\\' : 'D:\\Music\\';
+
+        let cmd = 'yt-dlp ';
+        let path = type === 'video' ? 'D:\\Videos\\' : 'D:\\Music\\';
+        let filename = scope === 'playlist' ? '%(playlist_index)s - %(title)s.%(ext)s' : '%(title)s.%(ext)s';
+
+        // Threading
+        if (speed === 'fast') cmd += '-N 8 --concurrent-fragments 5 ';
+
+        if (type === 'audio') {
+            // Audio Logic
+            cmd += `-f "bestaudio" -x --audio-format ${format} --audio-quality 0 --embed-thumbnail --add-metadata `;
+        } else {
+            // Video Logic
+            let formatFilter = quality === '1080' ? '[height<=1080]' : (quality === '720' ? '[height<=720]' : '');
+            cmd += `-f "bestvideo${formatFilter}+bestaudio/best" --merge-output-format ${format} --embed-thumbnail --add-metadata `;
+        }
+
+        cmd += `-o "${path}${filename}" "${url}"`;
+        document.getElementById('builder-result').innerText = cmd;
+    }
+
+    // Presets
+    function applyPreset(id) {
+        const bType = document.getElementById('b-type');
+        const bFormat = document.getElementById('b-format');
+        const bQuality = document.getElementById('b-quality');
+        const bScope = document.getElementById('b-scope');
+
+        if (id === 'yt-music') {
+            bType.value = 'audio';
+            bFormat.value = 'mp3';
+        } else if (id === '1080p') {
+            bType.value = 'video';
+            bFormat.value = 'mp4';
+            bQuality.value = '1080';
+        } else if (id === 'playlist') {
+            bScope.value = 'playlist';
+        }
+        generateOutput();
+        showToast('Preset Applied!');
+    }
+
+    // Reusable Toast
+    function showToast(msg, isError = false) {
+        const toast = document.getElementById('toast');
+        toast.innerHTML = `<i data-lucide="${isError ? 'alert-circle' : 'check'}"></i> ${msg}`;
+        toast.style.borderColor = isError ? 'var(--error)' : 'var(--accent)';
+        toast.classList.add('show');
+        lucide.createIcons();
+        setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // Copy Utility + History
+    function copyAndLog() {
+        const cmd = document.getElementById('builder-result').innerText;
+        copyText(cmd);
+        logToHistory(cmd);
+    }
+
+    async function copyText(text) {
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                const el = document.createElement('textarea');
+                el.value = text;
+                document.body.appendChild(el);
+                el.select();
+                document.execCommand('copy');
+                document.body.removeChild(el);
+            }
+            showToast('Copied!');
+        } catch (e) {
+            showToast('Copy failed. Select and copy manually.', true);
+        }
+    }
+
+    function copyFullSetup() {
+        const script = `# Step 1: Install FFmpeg (WinGet)
+winget install ffmpeg
+
+# Step 2: Install yt-dlp
+winget install yt-dlp
+
+# Step 3: Test Installation
+yt-dlp --version && ffmpeg -version`;
+        copyText(script);
+        showToast('Setup Script Copied!');
+    }
+
+    // History Logic
+    function logToHistory(cmd) {
+        const historyContainer = document.getElementById('history-items');
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `
+            <div style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                <code style="color: var(--success)">${escapeHtml(cmd)}</code>
+            </div>
+            <span style="color: var(--text-dim); font-size: 0.7rem; white-space: nowrap;">${time}</span>
+        `;
+        historyContainer.prepend(div);
+
+        // Keep only last 5
+        while (historyContainer.children.length > 5) historyContainer.lastChild.remove();
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+    }
+
+    // Search Filter
+    function filterContent() {
+        const input = document.getElementById('searchBar').value.toLowerCase().trim();
+        const nodes = document.querySelectorAll('section');
+
+        // If empty, restore
+        if (!input) {
+            nodes.forEach(sec => sec.style.display = '');
+            document.querySelectorAll('.card').forEach(c => c.style.display = '');
+            return;
+        }
+
+        // Filter by section text; keep nav/search/header intact.
+        nodes.forEach(sec => {
+            const match = sec.innerText.toLowerCase().includes(input);
+            sec.style.display = match ? '' : 'none';
+        });
+    }
+
+    // LocalStorage Favorites
+    function saveFavorite() {
+        const cmd = document.getElementById('builder-result').innerText;
+        let favs = JSON.parse(localStorage.getItem('sudhir-favs') || '[]');
+        if (!favs.includes(cmd)) {
+            favs.push(cmd);
+            localStorage.setItem('sudhir-favs', JSON.stringify(favs));
+            renderFavs();
+            showToast('Added to Favorites!');
+        } else {
+            showToast('Already in Favorites');
+        }
+    }
+    
+    // Add speed limit to command
+    function addSpeedLimit() {
+        const speed = document.getElementById('max-speed').value;
+        const cmdElement = document.getElementById('builder-result');
+        let cmd = cmdElement.innerText;
+        
+        // Remove existing rate limit
+        cmd = cmd.replace(/--rate-limit \S+/g, '').trim();
+        
+        if (speed) {
+            cmd += ` --rate-limit ${speed}`;
+        }
+        
+        cmdElement.innerText = cmd.trim();
+    }
+    
+    // Add throttling sleep
+    function addThrottleSleep() {
+        const sleepValue = document.getElementById('throttle-sleep').value;
+        const cmdElement = document.getElementById('builder-result');
+        let cmd = cmdElement.innerText;
+        
+        // Remove existing throttle sleep
+        cmd = cmd.replace(/--throttling-sleep-interval \S+/g, '').trim();
+        
+        if (sleepValue) {
+            cmd += ` --throttling-sleep-interval ${sleepValue}`;
+        }
+        
+        cmdElement.innerText = cmd.trim();
+    }
+    
+    // Add concurrent fragments
+    function addFragments() {
+        const fragmentsValue = document.getElementById('fragments').value;
+        const cmdElement = document.getElementById('builder-result');
+        let cmd = cmdElement.innerText;
+        
+        // Remove existing fragments
+        cmd = cmd.replace(/--concurrent-fragments \S+/g, '').trim();
+        
+        if (fragmentsValue) {
+            cmd += ` --concurrent-fragments ${fragmentsValue}`;
+        }
+        
+        cmdElement.innerText = cmd.trim();
+    }
+    
+    // Add resume option
+    function addResumeOption() {
+        const cmdElement = document.getElementById('builder-result');
+        let cmd = cmdElement.innerText;
+        
+        if (!cmd.includes('--continue')) {
+            cmd += ' --continue';
+        }
+        
+        cmdElement.innerText = cmd.trim();
+        showToast('Resume option added!');
+    }
+    
+    // Add ignore errors
+    function addIgnoreErrors() {
+        const cmdElement = document.getElementById('builder-result');
+        let cmd = cmdElement.innerText;
+        
+        if (!cmd.includes('--ignore-errors')) {
+            cmd += ' --ignore-errors';
+        }
+        
+        cmdElement.innerText = cmd.trim();
+        showToast('Ignore errors option added!');
+    }
+    
+    // Add metadata options
+    function addMetadataOptions() {
+        const cmdElement = document.getElementById('builder-result');
+        let cmd = cmdElement.innerText;
+        
+        if (!cmd.includes('--add-metadata')) {
+            cmd += ' --add-metadata --embed-thumbnail --embed-subs';
+        }
+        
+        cmdElement.innerText = cmd.trim();
+        showToast('Metadata options added!');
+    }
+    
+
+    function renderFavs() {
+        const favs = JSON.parse(localStorage.getItem('sudhir-favs') || '[]');
+        const container = document.getElementById('fav-items');
+        const listWrapper = document.getElementById('favorites-list');
+
+        if (favs.length === 0) {
+            listWrapper.style.display = 'none';
+            return;
+        }
+
+        listWrapper.style.display = 'block';
+        container.innerHTML = favs.map((f, i) => {
+            const safe = escapeHtml(f);
+            return `
+                <div class="card" style="padding: 15px; margin-bottom: 10px; border-left: 3px solid var(--accent);">
+                    <code style="font-size: 0.8rem; display: block; margin-bottom: 10px; color: var(--success)">${safe}</code>
+                    <div class="btn-group">
+                        <button class="btn ghost" onclick="copyText(${JSON.stringify(f)})">Copy</button>
+                        <button class="btn ghost" style="color: var(--error);" onclick="deleteFav(${i})">Delete</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function deleteFav(idx) {
+        let favs = JSON.parse(localStorage.getItem('sudhir-favs') || '[]');
+        favs.splice(idx, 1);
+        localStorage.setItem('sudhir-favs', JSON.stringify(favs));
+        renderFavs();
+        showToast('Deleted from Favorites');
+    }
+
+    function toggleShortcuts() {
+        const overlay = document.getElementById('shortcuts-overlay');
+        overlay.style.display = overlay.style.display === 'flex' ? 'none' : 'flex';
+    }
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+        // Ctrl + K: Search
+        if (e.ctrlKey && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            document.getElementById('searchBar').focus();
+        }
+        // Ctrl + Enter: Generate & Copy
+        if (e.ctrlKey && e.key === 'Enter') {
+            copyAndLog();
+        }
+        // Alt + T: Cycle Themes
+        if (e.altKey && e.key.toLowerCase() === 't') {
+            const themes = ['default', 'cyber', 'neon'];
+            const current = document.documentElement.getAttribute('data-theme') || 'default';
+            const next = themes[(themes.indexOf(current) + 1) % themes.length];
+            setTheme(next);
+            showToast(`Theme: ${next.toUpperCase()}`);
+        }
+        // Escape: Close
+        if (e.key === 'Escape') {
+            document.getElementById('shortcuts-overlay').style.display = 'none';
+        }
+        // ?: Help
+        if (e.key === '?' && document.activeElement.tagName !== 'INPUT') {
+            toggleShortcuts();
+        }
+    });
+
+    // Intersection Observer for animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('section').forEach(s => observer.observe(s));
+
+    // Initial Render
+    renderFavs();
+    generateOutput();
+    
+    // Add more features
+    function showGuide() {
+        alert('Download Guide:\n1. Select Media Type (Video/Audio)\n2. Choose Format (MP4, MP3, etc.)\n3. Set Quality (Best, 1080p, 720p)\n4. Enter URL\n5. Click Copy Command and run in terminal');
+    }
+    
+    function showRules() {
+        alert('Usage Rules:\n- Respect copyright laws\n- Use for personal/educational purposes\n- Support content creators\n- Check Terms of Service of platforms');
+    }
+    
+    // Add download statistics
+    let downloadCount = parseInt(localStorage.getItem('downloadCount') || '0');
+    document.getElementById('download-count').textContent = downloadCount;
+    
+    function incrementDownloadCount() {
+        downloadCount++;
+        localStorage.setItem('downloadCount', downloadCount);
+        document.getElementById('download-count').textContent = downloadCount;
+    }
+    
+    // Enhanced command generator
+    function advancedOptions() {
+        const cmd = document.getElementById('builder-result').innerText;
+        const advancedCmd = cmd + ' --ignore-errors --retries 10 --fragment-retries 50';
+        document.getElementById('builder-result').innerText = advancedCmd;
+        showToast('Advanced options added to command!');
+    }
+</script>
+
+<div id="advanced-section" style="position: fixed; bottom: 20px; right: 20px; display: flex; gap: 10px;">
+    <button class="btn" onclick="showGuide()" title="Show Guide"><i data-lucide="book"></i> Guide</button>
+    <button class="btn" onclick="showRules()" title="Usage Rules"><i data-lucide="shield"></i> Rules</button>
+    <button class="btn" onclick="advancedOptions()" title="Add Advanced Options"><i data-lucide="settings"></i> Advanced</button>
+    <div style="background: var(--card); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--accent);">
+        <span style="color: var(--accent); font-weight: bold;">Downloads: </span>
+        <span id="download-count">0</span>
+    </div>
+</div>
+
+</body>
+</html>
